@@ -1,0 +1,5 @@
+selenium-tests
+results
+.git
+Jenkinsfile
+scripts

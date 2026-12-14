@@ -1,0 +1,30 @@
+# TaskPad - web (PHP/Apache) + MySQL.  The site is published on host port 8000.
+services:
+  db:
+    image: mysql:8.0
+    container_name: taskpad-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - taskpad-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -uroot -proot -e 'USE taskpad; SELECT 1 FROM users LIMIT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  web:
+    build: .
+    container_name: taskpad-web
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASS: root
+      DB_NAME: taskpad
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:80"
+volumes:
+  taskpad-data:
